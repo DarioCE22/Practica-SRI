@@ -1,0 +1,19 @@
+server {
+    listen 8080;
+    server_name servidor2.centro.intranet;
+    root /var/www/servidor2;
+    index index.php index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php-fpm.sock;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+}

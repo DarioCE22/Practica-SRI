@@ -1,18 +1,26 @@
-# Guía del proyecto
+# Práctica Servidores web - 1º trimestre
+
+Servidor web interno para un instituto, montado en una máquina virtual VirtualBox con Ubuntu 26.04 LTS.
+
+| Dominio | Servidor | Contenido |
+| :--- | :--- | :--- |
+| `centro.intranet` | Apache (80) | WordPress y AWStats |
+| `departamentos.centro.intranet` | Apache (80) | Aplicación Python (WSGI) con autenticación |
+| `servidor2.centro.intranet` | nginx (8080) | PHP y phpMyAdmin |
+
+Los ficheros de configuración están en [`config/`](config/) y la aplicación en [`app/`](app/).
 
 ## 0. Preparación de la máquina
 
-### 1. TERMINAL: Permiso de administrador
+Se parte de una máquina virtual nueva con Ubuntu 26.04 LTS.
 
 ```bash
 sudo -v
 ```
 
----
-
 ## 1. Apache y los dominios en el archivo hosts
 
-### 2. TERMINAL: Instalar Apache
+Se instala Apache, el servidor web principal.
 
 ```bash
 sudo apt update
@@ -21,26 +29,20 @@ apache2 -v
 systemctl status apache2 --no-pager | head -5
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `01_apache.png`
-> Que se vea: Versión de Apache y servicio activo.
+![Versión de Apache y servicio activo](capturas/01_apache.png)
 
-> Si dice que no puede bloquear (`lock`), la máquina se está actualizando sola: espera 2 minutos y repite.
-
-### 3. TERMINAL: Dominios en el archivo hosts
+`/etc/hosts` hace de DNS local: los tres nombres apuntan a la propia máquina.
 
 ```bash
 echo "127.0.0.1 centro.intranet departamentos.centro.intranet servidor2.centro.intranet" | sudo tee -a /etc/hosts
 getent hosts centro.intranet departamentos.centro.intranet servidor2.centro.intranet
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `02_hosts.png`
-> Que se vea: Los tres dominios resolviendo a 127.0.0.1.
-
----
+![Los tres dominios resolviendo a 127.0.0.1](capturas/02_hosts.png)
 
 ## 2. Módulos para PHP y MySQL
 
-### 4. TERMINAL: Módulos de PHP y MySQL
+`libapache2-mod-php` hace que Apache ejecute PHP y `php-mysql` permite conectar con MySQL.
 
 ```bash
 sudo apt install -y php libapache2-mod-php php-mysql mysql-server
@@ -48,20 +50,17 @@ sudo apache2ctl -M | grep php
 php -m | grep -E 'mysqli|pdo_mysql'
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `03_modulos_php_mysql.png`
-> Que se vea: Módulo php cargado en Apache y extensiones mysqli y pdo_mysql.
-
----
+![Módulo php cargado en Apache y extensiones mysqli y pdo_mysql](capturas/03_modulos_php_mysql.png)
 
 ## 3. Instalación y configuración de WordPress
 
-### 5. TERMINAL: Pedir la contraseña de la base de datos
+La contraseña se pide por teclado para que no quede escrita en la documentación.
 
 ```bash
 read -rsp "Contraseña para la base de datos: " DBPASS; echo
 ```
 
-### 6. TERMINAL: Crear la base de datos
+Base de datos y usuario propios para WordPress.
 
 ```bash
 sudo mysql <<EOF
@@ -73,10 +72,9 @@ EOF
 sudo mysql -e "SHOW DATABASES; SHOW GRANTS FOR 'wpuser'@'localhost';"
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `04_base_datos.png`
-> Que se vea: La base de datos wp_centro y los permisos de wpuser.
+![La base de datos wp_centro y los permisos de wpuser](capturas/04_base_datos.png)
 
-### 7. TERMINAL: Descargar WordPress
+Se descarga WordPress en español en la carpeta del primer dominio.
 
 ```bash
 cd /tmp
@@ -88,10 +86,9 @@ cd ~
 ls /var/www/centro.intranet
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `05_wordpress_descargado.png`
-> Que se vea: Ficheros de WordPress en /var/www/centro.intranet.
+![Ficheros de WordPress en /var/www/centro.intranet](capturas/05_wordpress_descargado.png)
 
-### 8. TERMINAL: Fichero del sitio centro.intranet
+Virtual Host de `centro.intranet`.
 
 ```bash
 sudo tee /etc/apache2/sites-available/centro.intranet.conf > /dev/null <<'EOF'
@@ -110,7 +107,7 @@ sudo tee /etc/apache2/sites-available/centro.intranet.conf > /dev/null <<'EOF'
 EOF
 ```
 
-### 9. TERMINAL: Activar el sitio
+`mod_rewrite` permite las URL amigables de WordPress.
 
 ```bash
 sudo a2ensite centro.intranet
@@ -119,50 +116,29 @@ sudo apache2ctl configtest
 sudo systemctl restart apache2
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `06_vhost_centro.png`
-> Que se vea: Sitio activado y Syntax OK.
+![Sitio activado y Syntax OK](capturas/06_vhost_centro.png)
 
-### 10. 🌐 NAVEGADOR: Asistente de WordPress
+Se completa el asistente web de WordPress con la base de datos creada.
 
-Escribe en Firefox: **http://centro.intranet**
+En el navegador, `http://centro.intranet`:
 
-1. Pulsa el botón para empezar.
-2. Rellena: base de datos `wp_centro`, usuario `wpuser`, servidor `localhost`, prefijo `wp_`. La contraseña todavía no.
+![El formulario con los datos de la base de datos, sin la contraseña](capturas/07_wordpress_asistente.png)
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `07_wordpress_asistente.png`
-> Que se vea: El formulario con los datos de la base de datos, sin la contraseña.
+Panel de administración.
 
-3. Escribe la contraseña del bloque 5 y envía el formulario.
-4. Pulsa el botón para realizar la instalación.
-5. Título: `Intranet del instituto`. Usuario: `dario`. Contraseña: invéntate una (si dice que es débil, marca la casilla). Correo: `dario@centro.intranet`.
-6. Pulsa **Instalar WordPress**.
+En el navegador, `http://centro.intranet/wp-admin`:
 
-### 11. 🌐 NAVEGADOR: Escritorio de WordPress
+![Escritorio de administración (wp-admin)](capturas/08_wordpress_panel.png)
 
-Escribe en Firefox: **http://centro.intranet/wp-admin**
+WordPress funcionando en `centro.intranet`.
 
-1. Entra con `dario` y su contraseña de WordPress.
+En el navegador, `http://centro.intranet`:
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `08_wordpress_panel.png`
-> Que se vea: Escritorio de administración (wp-admin).
-
-
-### 12. 🌐 NAVEGADOR: Portada de WordPress
-
-Escribe en Firefox: **http://centro.intranet**
-
-1. Espera a que cargue la portada.
-
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `09_wordpress_funcionando.png`
-> Que se vea: Portada de WordPress en http://centro.intranet.
-
-2. Entra en la entrada **¡Hola, mundo!**, vuelve atrás y recarga 3 o 4 veces (sirve para las estadísticas).
-
----
+![Portada de WordPress en http://centro.intranet](capturas/09_wordpress_funcionando.png)
 
 ## 4. Módulo WSGI para Python
 
-### 13. TERMINAL: Módulo WSGI
+`mod_wsgi` permite que Apache ejecute aplicaciones Python.
 
 ```bash
 sudo apt install -y libapache2-mod-wsgi-py3
@@ -170,20 +146,15 @@ sudo a2enmod wsgi
 sudo apache2ctl -M | grep wsgi
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `10_modulo_wsgi.png`
-> Que se vea: wsgi_module cargado.
-
----
+![wsgi_module cargado](capturas/10_modulo_wsgi.png)
 
 ## 5. Aplicación Python de prueba
-
-### 14. TERMINAL: Carpeta de la aplicación
 
 ```bash
 sudo mkdir -p /var/www/departamentos
 ```
 
-### 15. TERMINAL: Código de la aplicación
+La aplicación muestra los departamentos, el usuario identificado y la hora.
 
 ```bash
 sudo tee /var/www/departamentos/app.wsgi > /dev/null <<'EOF'
@@ -236,7 +207,7 @@ td, th {{ border: 1px solid #999; padding: 6px 14px; }}
 EOF
 ```
 
-### 16. TERMINAL: Fichero del sitio departamentos
+`WSGIScriptAlias` entrega las peticiones a la aplicación.
 
 ```bash
 sudo tee /etc/apache2/sites-available/departamentos.centro.intranet.conf > /dev/null <<'EOF'
@@ -257,38 +228,29 @@ sudo tee /etc/apache2/sites-available/departamentos.centro.intranet.conf > /dev/
 EOF
 ```
 
-### 17. TERMINAL: Activar el sitio
-
 ```bash
 sudo a2ensite departamentos.centro.intranet
 sudo apache2ctl configtest
 sudo systemctl restart apache2
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `11_app_vhost.png`
-> Que se vea: Sitio activado y Syntax OK.
+![Sitio activado y Syntax OK](capturas/11_app_vhost.png)
 
-### 18. 🌐 NAVEGADOR: Probar la aplicación sin contraseña
+La aplicación funcionando antes de protegerla.
 
-Escribe en Firefox: **http://departamentos.centro.intranet**
+En el navegador, `http://departamentos.centro.intranet`:
 
-1. Recarga una vez para que se vea cambiar la hora.
-
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `12_app_python.png`
-> Que se vea: La aplicación funcionando, todavía sin contraseña.
-
-
----
+![La aplicación funcionando, todavía sin contraseña](capturas/12_app_python.png)
 
 ## 6. Autenticación en la aplicación Python
 
-### 19. TERMINAL: Crear el usuario
+`htpasswd` guarda la contraseña cifrada.
 
 ```bash
 sudo htpasswd -c /etc/apache2/departamentos.htpasswd profesor
 ```
 
-### 20. TERMINAL: Proteger el sitio
+Autenticación básica sobre la aplicación.
 
 ```bash
 sudo tee /etc/apache2/sites-available/departamentos.centro.intranet.conf > /dev/null <<'EOF'
@@ -312,40 +274,25 @@ sudo tee /etc/apache2/sites-available/departamentos.centro.intranet.conf > /dev/
 EOF
 ```
 
-### 21. TERMINAL: Aplicar y comprobar
-
 ```bash
 sudo apache2ctl configtest
 sudo systemctl reload apache2
 curl -I http://departamentos.centro.intranet
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `13_auth_401.png`
-> Que se vea: Respuesta 401 Unauthorized sin usuario.
+![Respuesta 401 Unauthorized sin usuario](capturas/13_auth_401.png)
 
-### 22. 🌐 NAVEGADOR: Entrar con contraseña
+Sin usuario válido no se puede entrar; con él, la aplicación lo reconoce.
 
-Escribe en Firefox: **http://departamentos.centro.intranet**
+En el navegador, `http://departamentos.centro.intranet`:
 
-1. Abre una ventana privada (**Ctrl+Mayús+P**) y escribe ahí la dirección.
-2. Cuando salga la ventana de usuario y contraseña, no escribas todavía.
+![Ventana de usuario y contraseña](capturas/14_auth_ventana.png)
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `14_auth_ventana.png`
-> Que se vea: Ventana de usuario y contraseña.
-
-3. Pulsa **Cancelar** (sale `Unauthorized`), recarga, escribe `profesor` y su contraseña y acepta.
-
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `15_auth_dentro.png`
-> Que se vea: La aplicación mostrando 'Usuario identificado: profesor'.
-
-
-> ¿No recuerdas la contraseña de `profesor`? En la terminal: `sudo htpasswd /etc/apache2/departamentos.htpasswd profesor` (sin `-c`).
-
----
+![La aplicación mostrando 'Usuario identificado: profesor'](capturas/15_auth_dentro.png)
 
 ## 7. AWStats (estadísticas de visitas)
 
-### 23. TERMINAL: Instalar y configurar AWStats
+AWStats lee los registros de Apache y genera informes.
 
 ```bash
 sudo apt install -y awstats
@@ -360,10 +307,7 @@ sudo sed -i -E \
 grep -E '^(LogFile|LogFormat|SiteDomain|HostAliases)=' /etc/awstats/awstats.centro.intranet.conf
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `16_awstats_config.png`
-> Que se vea: Las cuatro líneas modificadas.
-
-### 24. TERMINAL: Fichero de los iconos
+![Las cuatro líneas modificadas](capturas/16_awstats_config.png)
 
 ```bash
 sudo tee /etc/apache2/conf-available/awstats-intranet.conf > /dev/null <<'EOF'
@@ -375,7 +319,7 @@ Alias /awstats-icon/ /usr/share/awstats/icon/
 EOF
 ```
 
-### 25. TERMINAL: Activar y programar
+Las estadísticas se actualizan solas cada 10 minutos.
 
 ```bash
 sudo a2enconf awstats-intranet
@@ -383,43 +327,34 @@ sudo systemctl restart apache2
 echo '*/10 * * * * root /usr/lib/cgi-bin/awstats.pl -config=centro.intranet -update >/dev/null' | sudo tee /etc/cron.d/awstats-centro
 ```
 
-### 26. TERMINAL: Generar las estadísticas
+Se procesan las visitas registradas.
 
 ```bash
 sudo /usr/lib/cgi-bin/awstats.pl -config=centro.intranet -update
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `17_awstats_update.png`
-> Que se vea: Resultado de la actualización de estadísticas.
+![Resultado de la actualización de estadísticas](capturas/17_awstats_update.png)
 
-### 27. 🌐 NAVEGADOR: Ver el informe
+Informe de AWStats.
 
-Escribe en Firefox: **http://centro.intranet/cgi-bin/awstats.pl?config=centro.intranet**
+En el navegador, `http://centro.intranet/cgi-bin/awstats.pl?config=centro.intranet`:
 
-1. Baja despacio por el informe.
-
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `18_awstats_informe.png`
-> Que se vea: Informe de AWStats con visitas.
-
-
----
+![Informe de AWStats con visitas](capturas/18_awstats_informe.png)
 
 ## 8. Segundo servidor: nginx en el puerto 8080 con PHP y phpMyAdmin
 
-### 28. TERMINAL: Instalar nginx y PHP-FPM
+nginx envía los ficheros `.php` a `php-fpm`, que los ejecuta.
 
 ```bash
 sudo apt install -y nginx php-fpm
 ```
 
-### 29. TERMINAL: Preparar la carpeta
+Al instalarse, nginx intenta usar el puerto 80, que ya ocupa Apache, y su primer arranque falla (`Address already in use`). Es lo esperado: se quita el sitio por defecto y se publica en el 8080.
 
 ```bash
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo mkdir -p /var/www/servidor2
 ```
-
-### 30. TERMINAL: Página PHP de prueba
 
 ```bash
 sudo tee /var/www/servidor2/index.php > /dev/null <<'EOF'
@@ -429,7 +364,7 @@ echo "<p>PHP " . phpversion() . " - " . $_SERVER["SERVER_SOFTWARE"] . "</p>";
 EOF
 ```
 
-### 31. TERMINAL: Fichero del sitio en el 8080
+Sitio de nginx en el puerto 8080 con PHP.
 
 ```bash
 sudo tee /etc/nginx/sites-available/servidor2.centro.intranet > /dev/null <<'EOF'
@@ -455,8 +390,6 @@ server {
 EOF
 ```
 
-### 32. TERMINAL: Activar nginx
-
 ```bash
 sudo ln -sf /etc/nginx/sites-available/servidor2.centro.intranet /etc/nginx/sites-enabled/
 sudo nginx -t
@@ -464,25 +397,19 @@ sudo systemctl restart nginx
 sudo ss -tlnp | grep -E ':(80|8080) '
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `19_nginx_puertos.png`
-> Que se vea: Apache en el puerto 80 y nginx en el 8080.
+![Apache en el puerto 80 y nginx en el 8080](capturas/19_nginx_puertos.png)
 
-### 33. 🌐 NAVEGADOR: Página PHP en nginx
+PHP ejecutándose en nginx.
 
-Escribe en Firefox: **http://servidor2.centro.intranet:8080**
+En el navegador, `http://servidor2.centro.intranet:8080`:
 
+![Página PHP servida por nginx](capturas/20_nginx_php.png)
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `20_nginx_php.png`
-> Que se vea: Página PHP servida por nginx.
-
-
-### 34. TERMINAL: Instalar phpMyAdmin
+En el asistente no se selecciona ningún servidor web (se publica en nginx) y se acepta dbconfig-common.
 
 ```bash
 sudo apt install -y phpmyadmin
 ```
-
-### 35. TERMINAL: Publicarlo en nginx
 
 ```bash
 sudo ln -sfn /usr/share/phpmyadmin /var/www/servidor2/phpmyadmin
@@ -490,32 +417,22 @@ sudo systemctl restart php8.5-fpm
 ls -l /var/www/servidor2
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `21_phpmyadmin_enlace.png`
-> Que se vea: Enlace de phpMyAdmin dentro del sitio de nginx.
+![Enlace de phpMyAdmin dentro del sitio de nginx](capturas/21_phpmyadmin_enlace.png)
 
-### 36. 🌐 NAVEGADOR: Entrar en phpMyAdmin
+phpMyAdmin mostrando la base de datos de WordPress.
 
-Escribe en Firefox: **http://servidor2.centro.intranet:8080/phpmyadmin/**
+En el navegador, `http://servidor2.centro.intranet:8080/phpmyadmin/`:
 
-1. Usuario `wpuser` y la contraseña del bloque 5.
-2. A la izquierda, pulsa en la base de datos **wp_centro**.
-
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `22_phpmyadmin.png`
-> Que se vea: Las tablas de la base de datos wp_centro.
-
-
----
+![Las tablas de la base de datos wp_centro](capturas/22_phpmyadmin.png)
 
 ## 9. Comprobación final
 
-### 37. TERMINAL: Comprobación final
+Los tres dominios respondiendo.
 
 ```bash
-clear
 curl -I http://centro.intranet
 curl -I http://departamentos.centro.intranet
 curl -I http://servidor2.centro.intranet:8080
 ```
 
-> 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `23_comprobacion_final.png`
-> Que se vea: Las tres respuestas: 200, 401 y 200.
+![Las tres respuestas: 200, 401 y 200](capturas/23_comprobacion_final.png)
