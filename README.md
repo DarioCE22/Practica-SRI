@@ -1,13 +1,4 @@
-# Guía para máquina nueva, con las capturas marcadas
-
-37 bloques, en orden. Antes del bloque 1, haz una instantánea.
-
-- **TERMINAL:** copia el cuadro, pega con **Ctrl+Mayús+V** y pulsa Intro.
-- **NAVEGADOR:** no es un comando. Se escribe en la barra de direcciones de Firefox, dentro de la máquina.
-- **📸** = captura. Pulsa **Alt Gr + E** (en tu VirtualBox la tecla es la Alt de la derecha), guárdala en una carpeta `capturas` con el nombre exacto. Son 23.
-- Si no pasa nada al pulsarlo, busca la captura de pantalla en el menú **Ver** de VirtualBox.
-
----
+# Guía del proyecto
 
 ## 0. Preparación de la máquina
 
