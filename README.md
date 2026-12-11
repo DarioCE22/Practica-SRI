@@ -17,8 +17,6 @@
 sudo -v
 ```
 
-**Debes ver:** Pide tu contraseña y vuelve al símbolo `$`.
-
 ---
 
 ## 1. Apache y los dominios en el archivo hosts
@@ -32,8 +30,6 @@ apache2 -v
 systemctl status apache2 --no-pager | head -5
 ```
 
-**Debes ver:** `active (running)` en verde.
-
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `01_apache.png`
 > Que se vea: Versión de Apache y servicio activo.
 
@@ -45,8 +41,6 @@ systemctl status apache2 --no-pager | head -5
 echo "127.0.0.1 centro.intranet departamentos.centro.intranet servidor2.centro.intranet" | sudo tee -a /etc/hosts
 getent hosts centro.intranet departamentos.centro.intranet servidor2.centro.intranet
 ```
-
-**Debes ver:** Tres líneas con `127.0.0.1`.
 
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `02_hosts.png`
 > Que se vea: Los tres dominios resolviendo a 127.0.0.1.
@@ -63,8 +57,6 @@ sudo apache2ctl -M | grep php
 php -m | grep -E 'mysqli|pdo_mysql'
 ```
 
-**Debes ver:** `php_module`, `mysqli` y `pdo_mysql`.
-
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `03_modulos_php_mysql.png`
 > Que se vea: Módulo php cargado en Apache y extensiones mysqli y pdo_mysql.
 
@@ -78,8 +70,6 @@ php -m | grep -E 'mysqli|pdo_mysql'
 read -rsp "Contraseña para la base de datos: " DBPASS; echo
 ```
 
-**Debes ver:** No se ve nada al teclear. Letras y números, y pulsa Intro. **No la dejes vacía.**
-
 ### 6. TERMINAL: Crear la base de datos
 
 ```bash
@@ -91,8 +81,6 @@ GRANT ALL PRIVILEGES ON wp_centro.* TO 'wpuser'@'localhost';
 EOF
 sudo mysql -e "SHOW DATABASES; SHOW GRANTS FOR 'wpuser'@'localhost';"
 ```
-
-**Debes ver:** La tabla con `wp_centro` y los permisos de `wpuser`.
 
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `04_base_datos.png`
 > Que se vea: La base de datos wp_centro y los permisos de wpuser.
@@ -108,8 +96,6 @@ sudo chown -R www-data:www-data /var/www/centro.intranet
 cd ~
 ls /var/www/centro.intranet
 ```
-
-**Debes ver:** Ficheros `wp-admin`, `wp-content`...
 
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `05_wordpress_descargado.png`
 > Que se vea: Ficheros de WordPress en /var/www/centro.intranet.
@@ -133,8 +119,6 @@ sudo tee /etc/apache2/sites-available/centro.intranet.conf > /dev/null <<'EOF'
 EOF
 ```
 
-**Debes ver:** Vuelve al `$` sin errores.
-
 ### 9. TERMINAL: Activar el sitio
 
 ```bash
@@ -143,8 +127,6 @@ sudo a2enmod rewrite
 sudo apache2ctl configtest
 sudo systemctl restart apache2
 ```
-
-**Debes ver:** `Syntax OK`.
 
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `06_vhost_centro.png`
 > Que se vea: Sitio activado y Syntax OK.
@@ -197,8 +179,6 @@ sudo a2enmod wsgi
 sudo apache2ctl -M | grep wsgi
 ```
 
-**Debes ver:** `wsgi_module`.
-
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `10_modulo_wsgi.png`
 > Que se vea: wsgi_module cargado.
 
@@ -211,8 +191,6 @@ sudo apache2ctl -M | grep wsgi
 ```bash
 sudo mkdir -p /var/www/departamentos
 ```
-
-**Debes ver:** Vuelve al `$`.
 
 ### 15. TERMINAL: Código de la aplicación
 
@@ -267,8 +245,6 @@ td, th {{ border: 1px solid #999; padding: 6px 14px; }}
 EOF
 ```
 
-**Debes ver:** Vuelve al `$`.
-
 ### 16. TERMINAL: Fichero del sitio departamentos
 
 ```bash
@@ -290,8 +266,6 @@ sudo tee /etc/apache2/sites-available/departamentos.centro.intranet.conf > /dev/
 EOF
 ```
 
-**Debes ver:** Vuelve al `$`.
-
 ### 17. TERMINAL: Activar el sitio
 
 ```bash
@@ -299,8 +273,6 @@ sudo a2ensite departamentos.centro.intranet
 sudo apache2ctl configtest
 sudo systemctl restart apache2
 ```
-
-**Debes ver:** `Syntax OK`.
 
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `11_app_vhost.png`
 > Que se vea: Sitio activado y Syntax OK.
@@ -324,8 +296,6 @@ Escribe en Firefox: **http://departamentos.centro.intranet**
 ```bash
 sudo htpasswd -c /etc/apache2/departamentos.htpasswd profesor
 ```
-
-**Debes ver:** Pide la contraseña dos veces y dice `Adding password`.
 
 ### 20. TERMINAL: Proteger el sitio
 
@@ -351,8 +321,6 @@ sudo tee /etc/apache2/sites-available/departamentos.centro.intranet.conf > /dev/
 EOF
 ```
 
-**Debes ver:** Vuelve al `$`.
-
 ### 21. TERMINAL: Aplicar y comprobar
 
 ```bash
@@ -360,8 +328,6 @@ sudo apache2ctl configtest
 sudo systemctl reload apache2
 curl -I http://departamentos.centro.intranet
 ```
-
-**Debes ver:** `401 Unauthorized`.
 
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `13_auth_401.png`
 > Que se vea: Respuesta 401 Unauthorized sin usuario.
@@ -403,8 +369,6 @@ sudo sed -i -E \
 grep -E '^(LogFile|LogFormat|SiteDomain|HostAliases)=' /etc/awstats/awstats.centro.intranet.conf
 ```
 
-**Debes ver:** Las cuatro líneas cambiadas.
-
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `16_awstats_config.png`
 > Que se vea: Las cuatro líneas modificadas.
 
@@ -420,8 +384,6 @@ Alias /awstats-icon/ /usr/share/awstats/icon/
 EOF
 ```
 
-**Debes ver:** Vuelve al `$`.
-
 ### 25. TERMINAL: Activar y programar
 
 ```bash
@@ -430,15 +392,11 @@ sudo systemctl restart apache2
 echo '*/10 * * * * root /usr/lib/cgi-bin/awstats.pl -config=centro.intranet -update >/dev/null' | sudo tee /etc/cron.d/awstats-centro
 ```
 
-**Debes ver:** La línea que empieza por `*/10`.
-
 ### 26. TERMINAL: Generar las estadísticas
 
 ```bash
 sudo /usr/lib/cgi-bin/awstats.pl -config=centro.intranet -update
 ```
-
-**Debes ver:** `New qualified records` con un número **mayor que 0**. Si sale 0, visita antes la portada de WordPress.
 
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `17_awstats_update.png`
 > Que se vea: Resultado de la actualización de estadísticas.
@@ -463,16 +421,12 @@ Escribe en Firefox: **http://centro.intranet/cgi-bin/awstats.pl?config=centro.in
 sudo apt install -y nginx php-fpm
 ```
 
-**Debes ver:** Un error en rojo diciendo que nginx no arranca. **Es normal**: el puerto 80 es de Apache.
-
 ### 29. TERMINAL: Preparar la carpeta
 
 ```bash
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo mkdir -p /var/www/servidor2
 ```
-
-**Debes ver:** Vuelve al `$`.
 
 ### 30. TERMINAL: Página PHP de prueba
 
@@ -483,8 +437,6 @@ echo "<h1>servidor2.centro.intranet (nginx)</h1>";
 echo "<p>PHP " . phpversion() . " - " . $_SERVER["SERVER_SOFTWARE"] . "</p>";
 EOF
 ```
-
-**Debes ver:** Vuelve al `$`.
 
 ### 31. TERMINAL: Fichero del sitio en el 8080
 
@@ -512,8 +464,6 @@ server {
 EOF
 ```
 
-**Debes ver:** Vuelve al `$`.
-
 ### 32. TERMINAL: Activar nginx
 
 ```bash
@@ -522,8 +472,6 @@ sudo nginx -t
 sudo systemctl restart nginx
 sudo ss -tlnp | grep -E ':(80|8080) '
 ```
-
-**Debes ver:** Apache en el 80 y nginx en el 8080.
 
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `19_nginx_puertos.png`
 > Que se vea: Apache en el puerto 80 y nginx en el 8080.
@@ -543,8 +491,6 @@ Escribe en Firefox: **http://servidor2.centro.intranet:8080**
 sudo apt install -y phpmyadmin
 ```
 
-**Debes ver:** Pantallas azules: en la de servidor web **no marques ninguno** (Tab e Intro); dbconfig-common **Sí**; contraseña en blanco.
-
 ### 35. TERMINAL: Publicarlo en nginx
 
 ```bash
@@ -552,8 +498,6 @@ sudo ln -sfn /usr/share/phpmyadmin /var/www/servidor2/phpmyadmin
 sudo systemctl restart php8.5-fpm
 ls -l /var/www/servidor2
 ```
-
-**Debes ver:** El enlace `phpmyadmin -> /usr/share/phpmyadmin`.
 
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `21_phpmyadmin_enlace.png`
 > Que se vea: Enlace de phpMyAdmin dentro del sitio de nginx.
@@ -582,35 +526,5 @@ curl -I http://departamentos.centro.intranet
 curl -I http://servidor2.centro.intranet:8080
 ```
 
-**Debes ver:** `200`, `401` y `200`. Si el primero sale `302` con `setup-config.php`, falta terminar el asistente de WordPress.
-
 > 📸 **HAZ CAPTURA AHORA (Alt Gr + E)** y guárdala como `23_comprobacion_final.png`
 > Que se vea: Las tres respuestas: 200, 401 y 200.
-
----
-
-## Repaso: las 23 capturas
-
-- [ ] `01_apache.png` (bloque 2)
-- [ ] `02_hosts.png` (bloque 3)
-- [ ] `03_modulos_php_mysql.png` (bloque 4)
-- [ ] `04_base_datos.png` (bloque 6)
-- [ ] `05_wordpress_descargado.png` (bloque 7)
-- [ ] `06_vhost_centro.png` (bloque 9)
-- [ ] `07_wordpress_asistente.png` (bloque 10)
-- [ ] `08_wordpress_panel.png` (bloque 11)
-- [ ] `09_wordpress_funcionando.png` (bloque 12)
-- [ ] `10_modulo_wsgi.png` (bloque 13)
-- [ ] `11_app_vhost.png` (bloque 17)
-- [ ] `12_app_python.png` (bloque 18)
-- [ ] `13_auth_401.png` (bloque 21)
-- [ ] `14_auth_ventana.png` (bloque 22)
-- [ ] `15_auth_dentro.png` (bloque 22)
-- [ ] `16_awstats_config.png` (bloque 23)
-- [ ] `17_awstats_update.png` (bloque 26)
-- [ ] `18_awstats_informe.png` (bloque 27)
-- [ ] `19_nginx_puertos.png` (bloque 32)
-- [ ] `20_nginx_php.png` (bloque 33)
-- [ ] `21_phpmyadmin_enlace.png` (bloque 35)
-- [ ] `22_phpmyadmin.png` (bloque 36)
-- [ ] `23_comprobacion_final.png` (bloque 37)
